@@ -12,12 +12,12 @@
 
 | Name | Type | Description | Required|
 | -------- | -------- | -------- |---|
-| id | Number(Unsigend 되면 Unsigned로 바꾸기) | Thing의 고유한 id 값 ||
-| title | String | Thing의 제목 |Optional|
-| description | String | Thing의 세부내용 |Optional|
-| state | String or Number | Thing의 상태 ||
-| due_date | Number | Thing의 기한 ||
-| modification_date | Number | Thing이 수정된 날짜 |Optional|
+| id | Number(Unsigend 되면 Unsigned로 바꾸기) | Thing의 고유한 id 값 |Required|
+| title | String? | Thing의 제목 |Optional|
+| description | String? | Thing의 세부내용 |Optional|
+| state | String or Number | Thing의 상태 |Required|
+| due_date | Number | Thing의 기한 |Required|
+| modification_date | Number? | Thing이 수정된 날짜 |Optional|
 
 
 #### Sample
@@ -63,122 +63,157 @@
 ]
 ```
 
-
-
 ## Thing 생성하기
-
 ### Start line
 
-| Method | URL     | Description                |
-| ------ | ------- | -------------------------- |
-| POST   | /things | 새로운 Thing을 추가해준다. |
-
+| Method | URL  |Description|
+| - | -|---|
+| POST | /things |새로운 Thing을 생성한다.|
 ### Request
+| Content-Type                    |
+| ------------------------------- |
+| application/json; charset=utf-8 |
 
-##### Headers
-| Content-Type                    | If-Modified-Since |
-| ------------------------------- | ----------------- |
-| application/json; charset=utf-8 |                   |
-##### Body
 | Name | Type | Description | Required|
 | -------- | -------- | -------- | -------- |
-| id | Number | Thing의 고유한 id 값 |          |
-| title | String? | Thing의 제목 | Optional |
-| description | String? | Thing의 세부내용 | Optional |
-| state | String or Number | Thing의 상태 (기본 Todo) |          |
-| due_date | Number | Thing의 기한 |          |
+| title | String? | 새로운 Thing의 제목 | Optional |
+| description | String? | 새로운 Thing의 세부내용 | Optional |
+| state | String or Number | 새로운 Thing의 상태 (기본은 Todo) | Required |
+| due_date | Number | 새로운 Thing의 기한 | Required |
+### Response
 
-### Response Sample
+#### Success 
+|Status Code | Content-Type                    |
+|-| ------------------------------- |-|
+|200| application/json; charset=utf-8 |
 
-##### 성공: 200
-##### 실패
+| Name | Type | Description | Required|
+| -------- | -------- | -------- | -------- |
+|id|Number|새로 생성된 Thing의 id 값|Required|
+
+#### Failure
+|Status Code | Content-Type                    |
+|-| ------------------------------- |
+|400| application/json; charset=utf-8 |
+
+| Name | Type | Description | Required|
+| -------- | -------- | -------- | -------- |
+|error_message|String|에러 메세지|Required|
+
+
 ```json
 400 Error
 {
-	"error": true,
-	"description": "The essential thing is missing."  
+	"error_message": "The essential thing is missing."  
 }
 ```
-
-
 
 ## Thing 수정하기
 
 ### Start line
 
-| Method | URL         | Description            |
-| ------ | ----------- | ---------------------- |
-| PATCH  | /things/:id | 기존 Thing을 수정한다. |
-
+| Method | URL  |Description|
+| - | -|---|
+| PATCH | /things or /things/:id |기존의 Thing을 수정한다.|
 ### Request
+| Content-Type                    |
+| ------------------------------- |
+| application/json; charset=utf-8 |
 
-##### Headers
+| Name | Type | Description | Required|
+| -------- | -------- | -------- | -------- |
+|id|Number|수정할 Thing의 id 값|Required|
+| title | String? | 수정할 Thing의 제목 | Optional |
+| description | String? | 수정할 Thing의 세부내용 | Optional |
+| state | String? or Number? | 수정할 Thing의 상태 | Optional |
+| due_date | Number? | 수정할 Thing의 기한 | Optional |
+### Response
 
-| Content-Type                    | If-Modified-Since |
-| ------------------------------- | ----------------- |
-| application/json; charset=utf-8 |                   |
+#### Success 
+|Status Code | Content-Type                    |
+|-| ------------------------------- |-|
+|200| application/json; charset=utf-8 |
 
-##### Body
+| Name | Type | Description | Required|
+| -------- | -------- | -------- | -------- |
+|id|Number|수정된 Thing의 id 값|Required|
+|modification_date|Number|수정된 시간|Required|
 
-| Name        | Type             | Description              | Required |
-| ----------- | ---------------- | ------------------------ | -------- |
-| id          | Number           | Thing의 고유한 id 값     |          |
-| title       | String?          | Thing의 제목             | Optional |
-| description | String?          | Thing의 세부내용         | Optional |
-| state       | String? or Number? | Thing의 상태 (기본 Todo) | Optional |
-| modification_date  | Number    | Thing의 수정된 기한        |          |
+#### Failure
+|Status Code | Content-Type                    |
+|-| ------------------------------- |
+|400| application/json; charset=utf-8 |
 
-### Response Sample
+| Name | Type | Description | Required|
+| -------- | -------- | -------- | -------- |
+|error_message|String|에러 메세지|Required|
 
-##### 성공: 200
+|Status Code | Content-Type                    |
+|-| ------------------------------- |
+|404| application/json; charset=utf-8 |
 
-##### 실패
+| Name | Type | Description | Required|
+| -------- | -------- | -------- | -------- |
+|error_message|String|에러 메세지|Required|
+
 
 ```json
 400 Error
 {
-	"error": true,
-	"description": "The request is invalid."  
+	"error_message": "The request is invalid."  
 }
 ```
 ```json
 404 Error
 {
-	"error": true,
-	"description": "Thing is Not Found."  
+	"error_message": "Thing is Not Found."  
 }
 ```
-
-
-
 
 ## Thing 삭제하기
 
 ### Start line
 
-| Method | URL         | Description       |
-| ------ | ----------- | ----------------- |
-| DELETE | /things/:id | Thing을 삭제한다. |
+| Method | URL  |Description|
+| - | -|---|
+| DELETE | /things or /things/:id |Thing을 삭제한다.|
+### Request
+| Content-Type                    |
+| ------------------------------- |
+| application/json; charset=utf-8 |
 
-### Response Sample
+| Name | Type | Description | Required|
+| -------- | -------- | -------- | -------- |
+|id|Number|삭제할 Thing의 id 값|Required|
+### Response
 
-##### 성공: 200
+#### Success 
+|Status Code | Content-Type                    |
+|-| ------------------------------- |-|
+|200| application/json; charset=utf-8 |
 
-##### 실패
+| Name | Type | Description | Required|
+| -------- | -------- | -------- | -------- |
+|id|Number|삭제된 Thing의 id 값|Required|
+
+#### Failure
+|Status Code | Content-Type                    |
+|-| ------------------------------- |
+|400| application/json; charset=utf-8 |
+
+| Name | Type | Description | Required|
+| -------- | -------- | -------- | -------- |
+|error_message|String|에러 메세지|Required|
 
 ```json
 400 Error
 {
-	"error": true,
-	"description": "The request is invalid."  
+	"error_message": "The request is invalid."  
 }
 ```
-
 ```json
 404 Error
 {
-	"error": true,
-	"description": "Thing is Not Found."  
+	"error_message": "Thing is Not Found."  
 }
 ```
-
